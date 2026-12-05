@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ahsan Portfolio</title>
+<meta name="description" content="Manufacturing operations, made measurable. Case studies, tools and videos from injection moulding, electroplating, assembly, Lean and factory analytics.">
+<!-- Analytics goes here before publishing (Cloudflare Web Analytics or GoatCounter snippet). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f8; --bg2:#e8ecf1; --surface:#ffffff; --surface2:#f6f8fb; --line:#d3dae4;
+  --text:#0e1a2b; --muted:#506078; --accent:#b85f00; --accent-ink:#ffffff; --steel:#3b5a7a;
+  --glow:rgba(184,95,0,.14); --grid:rgba(14,26,43,.07);
+  --scene-core:#b85f00; --scene-line:#3b5a7a; --scene-node:#0e1a2b; --scene-dust:#7a8aa0;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#090b0e; --bg2:#0d1116; --surface:#10151b; --surface2:#151b23; --line:#242c37;
+    --text:#e9edf3; --muted:#8e9aab; --accent:#ffb224; --accent-ink:#1a1100; --steel:#9db4cc;
+    --glow:rgba(255,178,36,.16); --grid:rgba(157,180,204,.07);
+    --scene-core:#ffb224; --scene-line:#9db4cc; --scene-node:#e9edf3; --scene-dust:#6c7a8d;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#090b0e; --bg2:#0d1116; --surface:#10151b; --surface2:#151b23; --line:#242c37;
+  --text:#e9edf3; --muted:#8e9aab; --accent:#ffb224; --accent-ink:#1a1100; --steel:#9db4cc;
+  --glow:rgba(255,178,36,.16); --grid:rgba(157,180,204,.07);
+  --scene-core:#ffb224; --scene-line:#9db4cc; --scene-node:#e9edf3; --scene-dust:#6c7a8d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.6;overflow-x:hidden;transition:background .3s,color .3s}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1160px,calc(100% - 32px));margin-inline:auto}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+h1,h2,h3{font-family:'Space Grotesk','Inter',system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1}
+
+/* NAV */
+.nav{position:fixed;inset:0 0 auto 0;z-index:60;height:60px;display:flex;align-items:center;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:.14em;font-size:14px}
+.brand b{width:12px;height:12px;background:var(--accent);display:block;transform:rotate(45deg);box-shadow:0 0 14px var(--glow)}
+.links{display:flex;align-items:center;gap:26px;font-size:14px;color:var(--muted)}
+.links a:hover{color:var(--text)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);transition:.2s}
+.icon-btn:hover{color:var(--accent);border-color:var(--accent)}
+.icon-btn svg{width:18px;height:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;border:1px solid var(--line);font-weight:500;font-size:15px;transition:.2s;background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.primary:hover{box-shadow:0 8px 28px var(--glow)}
+.btn.sm{padding:8px 14px;font-size:14px;border-radius:10px}
+
+/* HERO */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(1100px 700px at 72% 46%,var(--glow),transparent 62%),var(--bg)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse at 65% 50%,#000 10%,transparent 72%);mask-image:radial-gradient(ellipse at 65% 50%,#000 10%,transparent 72%)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.labels{position:absolute;inset:0;z-index:3;pointer-events:none}
+.lbl{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:8px;padding:6px 11px 6px 9px;border-radius:999px;font:500 12px/1 'IBM Plex Mono',ui-monospace,monospace;color:var(--text);background:color-mix(in srgb,var(--surface) 84%,transparent);border:1px solid var(--line);white-space:nowrap;transition:border-color .2s,background .2s;will-change:transform,opacity;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.lbl i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.lbl:hover,.lbl:focus-visible{border-color:var(--accent);background:var(--surface)}
+.hero-inner{position:relative;z-index:2;padding:96px 0 72px;pointer-events:none}
+.hero-inner>*{pointer-events:auto}
+.hero-copy{max-width:560px}
+.eyebrow{font:500 12px/1.4 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--accent)}
+h1{font-size:clamp(3.4rem,9vw,6.6rem);font-weight:700;margin:18px 0 14px;background:linear-gradient(180deg,var(--text) 30%,var(--steel));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.25rem,2.6vw,1.75rem);font-weight:500;line-height:1.25;margin-bottom:14px}
+.sub{color:var(--muted);max-width:50ch;margin-bottom:28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.hint{margin-top:26px;font:400 12px/1.4 'IBM Plex Mono',monospace;color:var(--muted);letter-spacing:.04em}
+.fallback-nodes{display:none;flex-wrap:wrap;gap:8px;margin-top:22px}
+.no3d .fallback-nodes{display:flex}
+.no3d #scene,.no3d .labels,.no3d .hint{display:none}
+.fallback-nodes a{padding:7px 12px;border:1px solid var(--line);border-radius:999px;font:500 12px/1 'IBM Plex Mono',monospace}
+
+/* SECTIONS */
+section.s{padding:104px 0;position:relative}
+section.alt{background:var(--bg2)}
+.kicker{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+h2{font-size:clamp(2rem,4.6vw,3.1rem);font-weight:700;margin-bottom:14px}
+.section-sub{color:var(--muted);max-width:62ch;margin-bottom:44px}
+
+/* IMPACT */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat{padding:26px 22px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.stat .n{font:500 clamp(2rem,4vw,3rem)/1 'IBM Plex Mono',monospace;color:var(--accent);margin-bottom:12px}
+.stat .l{font-weight:500}
+.stat .d{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* INTRO */
+.two{display:grid;grid-template-columns:1.35fr 1fr;gap:40px;align-items:center}
+.video{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(135deg,var(--surface),var(--surface2));display:grid;place-items:center}
+.video::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+.play{position:relative;width:76px;height:76px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 0 0 10px var(--glow),0 14px 40px var(--glow);transition:.25s}
+.video:hover .play{transform:scale(1.07)}
+.play svg{width:28px;height:28px;margin-left:4px}
+.video small{position:absolute;left:16px;bottom:12px;font:400 12px/1 'IBM Plex Mono',monospace;color:var(--muted)}
+.about p{color:var(--muted);margin-bottom:18px}
+.facts{list-style:none;display:grid;gap:10px;margin-top:6px}
+.facts li{display:flex;gap:12px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.facts li span:first-child{font:500 11px/1 'IBM Plex Mono',monospace;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;min-width:88px}
+
+/* CASES */
+.cases{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.card{position:relative;padding:28px;border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden;transition:border-color .25s,transform .25s}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),var(--glow),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 60%,var(--line));transform:translateY(-3px)}
+.card:hover::before{opacity:1}
+.card>*{position:relative}
+.tag{display:inline-block;font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);padding:6px 10px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:999px;margin-bottom:18px}
+.card h3{font-size:1.45rem;margin-bottom:18px}
+.card dl{display:grid;gap:12px;margin-bottom:20px}
+.card dt{font:500 11px/1 'IBM Plex Mono',monospace;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.card dd{font-size:15px}
+.card dd.res{color:var(--text);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:400 12px/1 'IBM Plex Mono',monospace;padding:7px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);color:var(--steel)}
+.more{display:inline-block;margin-top:18px;font-size:14px;font-weight:500;color:var(--accent)}
+
+/* UNIVERSE */
+.uni{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tile{padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--surface);display:flex;flex-direction:column;gap:10px;min-height:170px;transition:.25s}
+.tile:hover{border-color:var(--accent);transform:translateY(-2px)}
+.tile .top{display:flex;justify-content:space-between;align-items:center}
+.tile .ic{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;color:var(--accent);background:var(--surface2)}
+.tile .ic svg{width:19px;height:19px}
+.status{font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:5px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.status.live{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.tile h3{font-size:1.15rem;margin-top:6px}
+.tile p{font-size:14px;color:var(--muted)}
+
+/* EXPERIENCE */
+.exp{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.timeline{border-left:1px solid var(--line);padding-left:26px;display:grid;gap:30px}
+.tl{position:relative}
+.tl::before{content:"";position:absolute;left:-32px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--bg2);border:2px solid var(--accent)}
+.tl .when{font:400 12px/1 'IBM Plex Mono',monospace;color:var(--accent);margin-bottom:8px}
+.tl h3{font-size:1.15rem;margin-bottom:6px}
+.tl p{color:var(--muted);font-size:15px}
+.skillgroup{margin-bottom:26px}
+.skillgroup h3{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+
+/* CONNECT */
+.connect{padding:44px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(135deg,var(--surface),var(--surface2));display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;position:relative;overflow:hidden}
+.connect::after{content:"";position:absolute;right:-120px;top:-120px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 70%);pointer-events:none}
+.connect h2{margin-bottom:12px}
+.connect p{color:var(--muted)}
+.rows{display:grid;gap:10px;position:relative;z-index:1}
+.row{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--bg) 40%,var(--surface));transition:.2s;font-weight:500}
+.row:hover{border-color:var(--accent);transform:translateX(3px)}
+.row span:last-child{color:var(--accent);font-family:'IBM Plex Mono',monospace}
+footer{padding:34px 0 60px;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:24px}
+
+/* DRAFT BAR */
+.draft{position:fixed;left:12px;bottom:12px;z-index:80;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font:400 12px/1 'IBM Plex Mono',monospace;color:var(--muted);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.draft b{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.draft button{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line)}
+
+/* REVEAL */
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+
+@media (max-width:980px){
+  .links{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .two,.exp,.connect{grid-template-columns:1fr}
+  .uni{grid-template-columns:repeat(2,1fr)}
+  .connect{padding:30px}
+}
+@media (max-width:640px){
+  section.s{padding:72px 0}
+  .cases,.uni{grid-template-columns:1fr}
+  .hero-inner{padding:84px 0 40px}
+  .hero{align-items:flex-start}
+  .sub{display:none}
+  h1{margin:14px 0 10px}
+  .hint{display:none}
+  .lbl{font-size:11px;padding:5px 9px 5px 7px}
+  .card{padding:22px}
+  .btn{padding:11px 16px}
+  .stat{padding:20px 16px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .rv{transition:none;transform:none;opacity:1}
+  .card,.btn,.tile,.row{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#hero" aria-label="Ahsan, back to top"><b></b>AHSAN</a>
+    <nav class="links" aria-label="Sections">
+      <a href="#impact">Impact</a>
+      <a href="#cases">Case studies</a>
+      <a href="#universe">Universe</a>
+      <a href="#experience">Experience</a>
+    </nav>
+    <div class="nav-right">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between dark and light theme" title="Switch theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a class="btn primary sm" href="#connect">Connect</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="hero">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="labels" id="labels"></div>
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">Manufacturing Operations Manager</p>
+      <h1>Ahsan</h1>
+      <p class="lead">Manufacturing operations, made measurable.</p>
+      <p class="sub">Injection moulding, electroplating and assembly. Lean, quality and factory analytics, from the shop floor to the dashboard.</p>
+      <div class="cta">
+        <a class="btn primary" href="#cases">View case studies</a>
+        <a class="btn" href="#intro">Watch intro</a>
+      </div>
+      <nav class="fallback-nodes" id="fallback" aria-label="Sections"></nav>
+      <p class="hint">Tap any node to jump to that part of the site</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="impact">
+  <div class="wrap">
+    <p class="kicker rv">01 / Impact</p>
+    <h2 class="rv">Results first.</h2>
+    <p class="section-sub rv">Four headline numbers from verified projects. Each one links to its case study below.</p>
+    <div class="stats">
+      <div class="stat rv"><div class="n">[X]%</div><div class="l">Rejection reduced</div><div class="d">Placeholder, add verified figure</div></div>
+      <div class="stat rv"><div class="n">[X]%</div><div class="l">OEE improvement</div><div class="d">Placeholder, add verified figure</div></div>
+      <div class="stat rv"><div class="n">[X]%</div><div class="l">Downtime cut</div><div class="d">Placeholder, add verified figure</div></div>
+      <div class="stat rv"><div class="n">BDT [X]</div><div class="l">Saved per month</div><div class="d">Placeholder, add verified figure</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="s alt" id="intro">
+  <div class="wrap two">
+    <div class="video rv" role="img" aria-label="Intro video placeholder">
+      <div class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div>
+      <small>Intro video, YouTube embed goes here</small>
+    </div>
+    <div class="about rv">
+      <p class="kicker">02 / Start here</p>
+      <h2>Who I am, in 90 seconds.</h2>
+      <p>[Two or three sentences in your own words: what you do, what you are known for, and the kind of plant or team you want to build results with next.]</p>
+      <ul class="facts">
+        <li><span>Domain</span><span>Injection moulding, electroplating, assembly</span></li>
+        <li><span>Methods</span><span>Lean, Six Sigma, OEE, RCA, CAPA</span></li>
+        <li><span>Digital</span><span>Factory analytics, dashboards, automation</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="cases">
+  <div class="wrap">
+    <p class="kicker rv">03 / Case studies</p>
+    <h2 class="rv">Problem, root cause, action, result.</h2>
+    <p class="section-sub rv">Real projects, written so a plant director can scan them in a minute. Percentages and ranges only, no confidential data.</p>
+    <div class="cases">
+      <article class="card rv">
+        <span class="tag">Injection moulding</span>
+        <h3>[Rejection reduction project]</h3>
+        <dl>
+          <div><dt>Problem</dt><dd>[What was failing and how big was it?]</dd></div>
+          <div><dt>Action</dt><dd>[Root cause found, then what you changed.]</dd></div>
+          <div><dt>Result</dt><dd class="res">[X]% less rejection, BDT [Y] saved per month</dd></div>
+        </dl>
+        <div class="chips"><span class="chip">RCA</span><span class="chip">DMAIC</span><span class="chip">SPC</span></div>
+        <a class="more" href="#cases">Read full case study &rarr;</a>
+      </article>
+      <article class="card rv">
+        <span class="tag">Electroplating</span>
+        <h3>[Plating defect or yield project]</h3>
+        <dl>
+          <div><dt>Problem</dt><dd>[What was failing and how big was it?]</dd></div>
+          <div><dt>Action</dt><dd>[Root cause found, then what you changed.]</dd></div>
+          <div><dt>Result</dt><dd class="res">[X]% first pass yield gain</dd></div>
+        </dl>
+        <div class="chips"><span class="chip">FMEA</span><span class="chip">Process control</span><span class="chip">CAPA</span></div>
+        <a class="more" href="#cases">Read full case study &rarr;</a>
+      </article>
+      <article class="card rv">
+        <span class="tag">Assembly</span>
+        <h3>[Line balancing or manpower project]</h3>
+        <dl>
+          <div><dt>Problem</dt><dd>[What was failing and how big was it?]</dd></div>
+          <div><dt>Action</dt><dd>[Root cause found, then what you changed.]</dd></div>
+          <div><dt>Result</dt><dd class="res">[X]% more output per operator</dd></div>
+        </dl>
+        <div class="chips"><span class="chip">VSM</span><span class="chip">Line balancing</span><span class="chip">5S</span></div>
+        <a class="more" href="#cases">Read full case study &rarr;</a>
+      </article>
+      <article class="card rv">
+        <span class="tag">Factory analytics</span>
+        <h3>[OEE dashboard or reporting system]</h3>
+        <dl>
+          <div><dt>Problem</dt><dd>[What decisions were slow or blind?]</dd></div>
+          <div><dt>Action</dt><dd>[What you built and how it refreshes.]</dd></div>
+          <div><dt>Result</dt><dd class="res">[X] hours saved per week, faster decisions</dd></div>
+        </dl>
+        <div class="chips"><span class="chip">Excel</span><span class="chip">Google Sheets</span><span class="chip">Automation</span></div>
+        <a class="more" href="#cases">Read full case study &rarr;</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="s alt" id="universe">
+  <div class="wrap">
+    <p class="kicker rv">04 / The universe</p>
+    <h2 class="rv">This site is the gateway.</h2>
+    <p class="section-sub rv">Each branch opens a deeper part of the work: tools, tutorials, writing and automation. Branches that are not ready yet are marked, and get removed from the live site until they are.</p>
+    <div class="uni">
+      <a class="tile rv" href="#universe"><div class="top"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><span class="status live">Live</span></div><h3>Tools and dashboards</h3><p>OEE, downtime and rejection systems in Excel and Sheets, with screenshots and demo files.</p></a>
+      <a class="tile rv" href="#universe"><div class="top"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><span class="status">Soon</span></div><h3>Video tutorials</h3><p>Short walkthroughs of how each system is built and used on the floor.</p></a>
+      <a class="tile rv" href="#universe"><div class="top"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span><span class="status">Soon</span></div><h3>Case study library</h3><p>Full write-ups with method, data and lessons, one page per project.</p></a>
+      <a class="tile rv" href="#universe"><div class="top"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span class="status">Soon</span></div><h3>Notes from the floor</h3><p>Practical writing on moulding, plating, Lean and running a plant.</p></a>
+      <a class="tile rv" href="#universe"><div class="top"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg></span><span class="status">Soon</span></div><h3>AI and automation</h3><p>n8n workflows and agents that remove repeat work from operations.</p></a>
+      <a class="tile rv" href="#universe"><div class="top"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span class="status">Soon</span></div><h3>SOPs and templates</h3><p>Checklists, SOPs and calculation models you can download and reuse.</p></a>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="experience">
+  <div class="wrap exp">
+    <div>
+      <p class="kicker rv">05 / Experience</p>
+      <h2 class="rv">Where the work happened.</h2>
+      <div class="timeline" style="margin-top:34px">
+        <div class="tl rv"><div class="when">[Years]</div><h3>[Current role]</h3><p>[Company or "A leading bathware manufacturer"], [City]. One line on scope and team size.</p></div>
+        <div class="tl rv"><div class="when">[Years]</div><h3>[Previous role]</h3><p>[Company], [City]. One line on what you owned.</p></div>
+        <div class="tl rv"><div class="when">[Years]</div><h3>[Earlier role]</h3><p>[Company], [City]. One line on what you owned.</p></div>
+      </div>
+    </div>
+    <div>
+      <p class="kicker rv">06 / Capabilities</p>
+      <h2 class="rv">Skills and methods.</h2>
+      <div style="margin-top:34px">
+        <div class="skillgroup rv"><h3>Manufacturing</h3><div class="chips"><span class="chip">Injection moulding</span><span class="chip">Electroplating</span><span class="chip">Assembly</span><span class="chip">Production planning</span></div></div>
+        <div class="skillgroup rv"><h3>Quality and Lean</h3><div class="chips"><span class="chip">Lean</span><span class="chip">Six Sigma</span><span class="chip">OEE</span><span class="chip">RCA</span><span class="chip">CAPA</span><span class="chip">FMEA</span><span class="chip">DMAIC</span><span class="chip">VSM</span><span class="chip">5S</span></div></div>
+        <div class="skillgroup rv"><h3>Digital</h3><div class="chips"><span class="chip">Excel and Sheets analytics</span><span class="chip">Dashboards</span><span class="chip">n8n</span><span class="chip">AI automation</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s alt" id="connect">
+  <div class="wrap">
+    <div class="connect rv">
+      <div>
+        <p class="kicker">07 / Connect</p>
+        <h2>Let's talk.</h2>
+        <p>[One line on what you want people to contact you about: roles, plant improvement work, collaboration.]</p>
+      </div>
+      <div class="rows">
+        <a class="row" href="#connect"><span>LinkedIn</span><span>&rarr;</span></a>
+        <a class="row" href="#connect"><span>Email</span><span>&rarr;</span></a>
+        <a class="row" href="#connect"><span>YouTube</span><span>&rarr;</span></a>
+        <a class="row" href="#connect"><span>Facebook</span><span>&rarr;</span></a>
+        <a class="row" href="#connect"><span>Download CV (PDF)</span><span>&darr;</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap"><span>&copy; 2026 Ahsan. Manufacturing operations.</span><a href="#hero">Back to top &uarr;</a></div>
+</footer>
+
+<div class="draft" id="draft"><b></b><span>Draft preview, placeholder content</span><button type="button" id="draftClose" aria-label="Dismiss draft notice">&times;</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  var root=document.documentElement;
+  root.classList.add('js');
+
+  /* ---------- theme ---------- */
+  try{var saved=localStorage.getItem('theme');if(saved==='light'||saved==='dark')root.setAttribute('data-theme',saved);}catch(e){}
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('theme',next);}catch(e){}
+    window.dispatchEvent(new Event('themechange'));
+  });
+  document.getElementById('draftClose').addEventListener('click',function(){document.getElementById('draft').style.display='none';});
+
+  /* ---------- reveal on scroll ---------- */
+  var rv=[].slice.call(document.querySelectorAll('.rv'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+    rv.forEach(function(el){io.observe(el);});
+  }else{rv.forEach(function(el){el.classList.add('in');});}
+
+  /* ---------- card spotlight ---------- */
+  [].forEach.call(document.querySelectorAll('.card'),function(c){
+    c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px');});
+  });
+
+  /* ---------- hero nodes ---------- */
+  var NODES=[
+    {label:'Intro',target:'intro'},
+    {label:'Impact',target:'impact'},
+    {label:'Case studies',target:'cases'},
+    {label:'Universe',target:'universe'},
+    {label:'Experience',target:'experience'},
+    {label:'Connect',target:'connect'}
+  ];
+  var fb=document.getElementById('fallback');
+  NODES.forEach(function(n){var a=document.createElement('a');a.href='#'+n.target;a.textContent=n.label;fb.appendChild(a);});
+
+  /* ---------- 3D scene ---------- */
+  var hero=document.getElementById('hero'),canvas=document.getElementById('scene'),layer=document.getElementById('labels');
+  if(!window.THREE){root.classList.add('no3d');return;}
+  var renderer;
+  try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});}
+  catch(err){root.classList.add('no3d');return;}
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+
+  var scene=new THREE.Scene();
+  var camera=new THREE.PerspectiveCamera(45,1,.1,100);
+  camera.position.z=11;
+  var group=new THREE.Group();scene.add(group);
+  var spin=new THREE.Group();group.add(spin);
+
+  function css(n,d){var v=getComputedStyle(root).getPropertyValue(n).trim();return new THREE.Color(v||d);}
+
+  var mCoreWire=new THREE.MeshBasicMaterial({wireframe:true,transparent:true,opacity:.9});
+  var mCoreSolid=new THREE.MeshBasicMaterial({transparent:true,opacity:.95});
+  var mShell=new THREE.MeshBasicMaterial({wireframe:true,transparent:true,opacity:.28});
+  var mRing=new THREE.MeshBasicMaterial({transparent:true,opacity:.5});
+  var mLine=new THREE.LineBasicMaterial({transparent:true,opacity:.38});
+  var mNode=new THREE.MeshBasicMaterial();
+  var mDust=new THREE.PointsMaterial({size:.045,transparent:true,opacity:.75,sizeAttenuation:true});
+
+  function tex(draw){var c=document.createElement('canvas');c.width=c.height=128;var x=c.getContext('2d');draw(x);return new THREE.CanvasTexture(c);}
+  var haloTex=tex(function(x){var g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);});
+  var ringTex=tex(function(x){x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.arc(64,64,52,0,Math.PI*2);x.stroke();});
+  var sHalo=new THREE.SpriteMaterial({map:haloTex,transparent:true,opacity:.5,depthWrite:false});
+  var sRing=new THREE.SpriteMaterial({map:ringTex,transparent:true,opacity:.9,depthWrite:false});
+
+  var coreWire=new THREE.Mesh(new THREE.IcosahedronGeometry(1.2,1),mCoreWire);
+  var coreSolid=new THREE.Mesh(new THREE.IcosahedronGeometry(.62,2),mCoreSolid);
+  var shell=new THREE.Mesh(new THREE.IcosahedronGeometry(1.75,0),mShell);
+  var halo=new THREE.Sprite(sHalo);halo.scale.set(4.6,4.6,1);
+  spin.add(coreWire,coreSolid,shell,halo);
+
+  var rings=[];
+  [2.3,3.1,3.9].forEach(function(r,i){
+    var m=new THREE.Mesh(new THREE.TorusGeometry(r,.011,6,220),mRing);
+    m.rotation.x=Math.PI/2+(i-1)*.45;m.rotation.y=i*.6;
+    rings.push(m);spin.add(m);
+  });
+
+  var R=3.5,pts=[],nodeMeshes=[],n=NODES.length;
+  for(var i=0;i<n;i++){
+    var y=1-(i/(n-1))*2,rad=Math.sqrt(Math.max(0,1-y*y)),th=i*2.399963;
+    pts.push(new THREE.Vector3(Math.cos(th)*rad*R,y*R*.78,Math.sin(th)*rad*R));
+  }
+  var seg=[];
+  pts.forEach(function(p,i){
+    seg.push(0,0,0,p.x,p.y,p.z);
+    var q=pts[(i+1)%n];seg.push(p.x,p.y,p.z,q.x,q.y,q.z);
+  });
+  var lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(seg,3));
+  spin.add(new THREE.LineSegments(lg,mLine));
+
+  var haloNodes=[];
+  pts.forEach(function(p){
+    var holder=new THREE.Group();holder.position.copy(p);
+    var dot=new THREE.Mesh(new THREE.SphereGeometry(.15,20,20),mNode);
+    var ring=new THREE.Sprite(sRing);ring.scale.set(.75,.75,1);
+    holder.add(dot,ring);spin.add(holder);nodeMeshes.push(holder);
+  });
+
+  var dustN=window.innerWidth<700?380:760,dp=new Float32Array(dustN*3);
+  for(var d=0;d<dustN;d++){
+    var rr=4.6+Math.random()*7,a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1);
+    dp[d*3]=rr*Math.sin(b)*Math.cos(a);dp[d*3+1]=rr*Math.cos(b)*.8;dp[d*3+2]=rr*Math.sin(b)*Math.sin(a);
+  }
+  var dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+  var dust=new THREE.Points(dg,mDust);group.add(dust);
+
+  function colors(){
+    var core=css('--scene-core','#ffb224'),line=css('--scene-line','#9db4cc'),node=css('--scene-node','#e9edf3'),dst=css('--scene-dust','#6c7a8d');
+    mCoreWire.color.copy(core);mCoreSolid.color.copy(core);mShell.color.copy(line);mRing.color.copy(line);
+    mLine.color.copy(line);mNode.color.copy(node);mDust.color.copy(dst);sHalo.color.copy(core);sRing.color.copy(core);
+  }
+  colors();
+  window.addEventListener('themechange',colors);
+
+  /* labels */
+  var labels=NODES.map(function(nd,i){
+    var a=document.createElement('a');a.className='lbl';a.href='#'+nd.target;a.innerHTML='<i></i>'+nd.label;
+    a.addEventListener('pointerenter',function(){hover=i;});a.addEventListener('pointerleave',function(){hover=-1;});
+    a.addEventListener('focus',function(){hover=i;});a.addEventListener('blur',function(){hover=-1;});
+    layer.appendChild(a);return a;
+  });
+  var hover=-1,W=1,H=1,sc=1;
+
+  function resize(){
+    W=hero.clientWidth;H=hero.clientHeight;
+    renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();
+    var vh=2*Math.tan(camera.fov*Math.PI/360)*camera.position.z,vw=vh*camera.aspect;
+    if(W>=900){sc=Math.min(1,vw*.55/7.8,vh*.82/7.8);group.position.set(vw*.2,0,0);}
+    else{sc=Math.min(1,vw*.86/7.8,vh*.48/7.8);group.position.set(0,-vh*.22,0);}
+    group.scale.setScalar(sc);
+  }
+  resize();
+  if('ResizeObserver' in window)new ResizeObserver(resize).observe(hero);else window.addEventListener('resize',resize);
+
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tx=0,ty=0,mx=0,my=0,running=true,clock=new THREE.Clock(),v=new THREE.Vector3();
+  window.addEventListener('pointermove',function(e){tx=(e.clientX/window.innerWidth-.5)*2;ty=(e.clientY/window.innerHeight-.5)*2;},{passive:true});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){running=es[0].isIntersecting;},{threshold:0}).observe(hero);
+
+  function frame(){
+    requestAnimationFrame(frame);
+    if(!running||document.hidden)return;
+    var dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+    mx+=(tx-mx)*.04;my+=(ty-my)*.04;
+    spin.rotation.y+=dt*(reduce?.03:.13);
+    spin.rotation.x=Math.sin(t*.15)*.12+(reduce?0:my*.16);
+    group.rotation.y=reduce?0:mx*.22;
+    shell.rotation.y-=dt*.25;shell.rotation.x+=dt*.1;
+    coreWire.rotation.y+=dt*.3;coreWire.rotation.x-=dt*.12;
+    var pulse=1+Math.sin(t*1.6)*.05;coreSolid.scale.setScalar(pulse);
+    rings.forEach(function(r,i){r.rotation.z+=dt*(.08+i*.03);});
+    dust.rotation.y-=dt*.012;
+    for(var i=0;i<nodeMeshes.length;i++){
+      var target=i===hover?1.9:1,s=nodeMeshes[i].scale.x;
+      nodeMeshes[i].scale.setScalar(s+(target-s)*.15);
+    }
+    renderer.render(scene,camera);
+    for(var j=0;j<nodeMeshes.length;j++){
+      nodeMeshes[j].getWorldPosition(v);
+      var depth=Math.max(0,Math.min(1,(v.z-group.position.z)/(R*sc)*.5+.5));
+      v.project(camera);
+      var x=(v.x*.5+.5)*W,y=(-v.y*.5+.5)*H,el=labels[j];
+      el.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) translate(-50%,20px)';
+      el.style.opacity=(.4+.6*depth).toFixed(2);
+      el.style.zIndex=Math.round(depth*10);
+    }
+  }
+  frame();
+})();
+</script>
+</body>
+</html>

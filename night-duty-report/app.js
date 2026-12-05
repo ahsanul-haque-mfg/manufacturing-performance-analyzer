@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
 
   // ---------------- Storage (IndexedDB, autosave) ----------------
-  const DB_NAME = "night-duty-report", STORE = "kv", KEY = "draft";
+  const DB_NAME = "night-duty-report", STORE = "kv", KEY = "draft", BACKUP = "previous";
   function idb() {
     return new Promise((res, rej) => {
       const r = indexedDB.open(DB_NAME, 1);
@@ -29,6 +29,10 @@
       tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
     });
   }
+  const ls = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } }
+  };
 
   // ---------------- State ----------------
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -38,19 +42,23 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
   function blankReport() {
-    return { officer: "", date: todayISO(), team: "", findings: [] };
+    return { officer: ls.get("ndr-officer", ""), date: todayISO(), team: "", findings: [], changedAt: 0, exportedAt: 0 };
   }
   let state = blankReport();
 
   let saveTimer = null;
   // Text typing is debounced; structural changes (add/edit/delete) save immediately.
   function save(immediate) {
+    state.changedAt = Date.now();
+    persist(immediate);
+  }
+  function persist(immediate) {
     clearTimeout(saveTimer);
     $("saveStatus").textContent = "Saving...";
     saveTimer = setTimeout(async () => {
       try {
         await dbPut(KEY, state);
-        localStorage.setItem("ndr-officer", state.officer); // remember name for next report
+        ls.set("ndr-officer", state.officer); // remember name for next report
         $("saveStatus").textContent = "Auto-saved " + new Date().toLocaleTimeString();
       } catch (e) {
         $("saveStatus").textContent = "Save failed: " + e.message;
@@ -65,17 +73,72 @@
   }
   const busy = (on, msg) => { $("busy").textContent = msg || "Working..."; $("busy").classList.toggle("hidden", !on); };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const bIndex = (name) => { const i = CFG.buildings.findIndex((b) => b.name === name); return i < 0 ? 999 : i; };
+  const clean = (s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, 60);
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+  // Own confirm dialog (browser confirm() is easy to tap through and blocked in some viewers).
+  // phrase: the user must type this word before the OK button works.
+  function ask({ title, message, ok = "OK", danger = false, phrase = "" }) {
+    return new Promise((resolve) => {
+      const d = $("askDialog");
+      $("askTitle").textContent = title; $("askMsg").innerHTML = message;
+      $("askOk").textContent = ok; $("askOk").className = danger ? "btn-danger-solid" : "btn-primary";
+      $("askPhraseWrap").classList.toggle("hidden", !phrase);
+      $("askPhraseWord").textContent = phrase; $("askPhrase").value = "";
+      $("askOk").disabled = !!phrase;
+      $("askPhrase").oninput = () => { $("askOk").disabled = $("askPhrase").value.trim().toUpperCase() !== phrase; };
+      const done = (v) => { d.close(); resolve(v); };
+      $("askOk").onclick = () => done(true);
+      $("askCancel").onclick = () => done(false);
+      d.oncancel = (e) => { e.preventDefault(); done(false); };
+      d.showModal();
+      if (phrase) $("askPhrase").focus();
+    });
+  }
+
+  // ---------------- Buildings: built-in (config.js) + user's own (saved on phone) ----------------
+  // custom = { buildings: [{name, floors}], extraFloors: {builtInName: [floors]}, hideBuiltIn: bool }
+  let custom = Object.assign({ buildings: [], extraFloors: {}, hideBuiltIn: false }, ls.get("ndr-custom", {}));
+  const saveCustom = () => ls.set("ndr-custom", custom);
+  const isBuiltIn = (name) => CFG.buildings.some((b) => b.name === name);
+  function allBuildings() {
+    const out = [];
+    if (!custom.hideBuiltIn) {
+      for (const b of CFG.buildings) {
+        out.push({ name: b.name, builtIn: true, floors: [...b.floors, ...(custom.extraFloors[b.name] || [])] });
+      }
+    }
+    for (const b of custom.buildings) out.push({ name: b.name, builtIn: false, floors: [...b.floors] });
+    return out.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+  }
+  const findB = (name) => allBuildings().find((b) => b.name === name);
+  const bIndex = (name) => { const i = allBuildings().findIndex((b) => b.name === name); return i < 0 ? 999 : i; };
   function fIndex(bName, floor) {
-    const b = CFG.buildings.find((x) => x.name === bName);
-    const i = b ? b.floors.indexOf(floor) : -1; return i < 0 ? 999 : i;
+    const b = findB(bName); const i = b ? b.floors.indexOf(floor) : -1; return i < 0 ? 999 : i;
   }
   function sortedFindings() {
     return state.findings
       .map((f, i) => ({ f, i }))
       .sort((a, b) => bIndex(a.f.building) - bIndex(b.f.building) ||
+        a.f.building.localeCompare(b.f.building) ||
         fIndex(a.f.building, a.f.floor) - fIndex(b.f.building, b.f.floor) || a.i - b.i)
       .map((x) => x.f);
+  }
+  function addBuilding(name) {
+    name = clean(name);
+    if (!name) return "Enter a building name.";
+    if (allBuildings().some((b) => same(b.name, name)) || CFG.buildings.some((b) => same(b.name, name)))
+      return "This building already exists.";
+    custom.buildings.push({ name, floors: [] }); saveCustom(); return null;
+  }
+  function addFloor(bName, floor) {
+    floor = clean(floor);
+    if (!floor) return "Enter a floor / area name.";
+    const b = findB(bName); if (!b) return "Select a building first.";
+    if (b.floors.some((f) => same(f, floor))) return "This floor already exists in " + bName + ".";
+    if (isBuiltIn(bName)) (custom.extraFloors[bName] = custom.extraFloors[bName] || []).push(floor);
+    else custom.buildings.find((x) => x.name === bName).floors.push(floor);
+    saveCustom(); return null;
   }
 
   // ---------------- Render list ----------------
@@ -83,30 +146,37 @@
     const list = $("findingList");
     if (!state.findings.length) {
       list.innerHTML = '<div class="empty">No findings yet.<br>Tap <b>+ Add Finding</b> to start.</div>';
-      return;
+    } else {
+      let html = "", last = null;
+      for (const f of sortedFindings()) {
+        if (f.building !== last) { html += `<div class="group-title">${esc(f.building)}</div>`; last = f.building; }
+        html += `<div class="card finding" style="margin-bottom:8px">
+          <div class="body">
+            <div class="floor">${esc(f.floor || "")}</div>
+            <div class="text">${esc(f.text)}</div>
+            <div class="thumbs">${f.photos.map((p) => `<div class="t"><img src="${p.data}" alt=""></div>`).join("")}</div>
+          </div>
+          <div class="actions">
+            <button class="btn-secondary" data-edit="${f.id}">Edit</button>
+            <button class="btn-ghost" data-del="${f.id}">Delete</button>
+          </div></div>`;
+      }
+      list.innerHTML = html;
     }
-    let html = "", last = null;
-    for (const f of sortedFindings()) {
-      if (f.building !== last) { html += `<div class="group-title">${esc(f.building)}</div>`; last = f.building; }
-      html += `<div class="card finding" style="margin-bottom:8px">
-        <div class="body">
-          <div class="floor">${esc(f.floor)}</div>
-          <div class="text">${esc(f.text)}</div>
-          <div class="thumbs">${f.photos.map((p) => `<div class="t"><img src="${p.data}" alt=""></div>`).join("")}</div>
-        </div>
-        <div class="actions">
-          <button class="btn-secondary" data-edit="${f.id}">Edit</button>
-          <button class="btn-ghost" data-del="${f.id}">Delete</button>
-        </div></div>`;
-    }
-    list.innerHTML = html;
+    const n = state.findings.length;
+    $("newBtn").disabled = n === 0 && !state.officer && !state.team;
   }
-  $("findingList").addEventListener("click", (e) => {
+  $("findingList").addEventListener("click", async (e) => {
     const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
     if (ed) openDialog(ed.dataset.edit);
-    if (del && confirm("Delete this finding?")) {
-      state.findings = state.findings.filter((f) => f.id !== del.dataset.del);
-      render(); save(true);
+    if (del) {
+      const f = state.findings.find((x) => x.id === del.dataset.del);
+      const okDel = await ask({ title: "Delete this finding?", danger: true, ok: "Delete",
+        message: `<b>${esc(f.building)}${f.floor ? " · " + esc(f.floor) : ""}</b><br>${esc(f.text)}<br>` +
+          `${f.photos.length} photo(s) will also be removed.` });
+      if (!okDel) return;
+      state.findings = state.findings.filter((x) => x.id !== f.id);
+      render(); save(true); toast("Finding deleted");
     }
   });
 
@@ -117,20 +187,54 @@
   function fillHeader() { $("officer").value = state.officer; $("date").value = state.date; $("team").value = state.team; }
 
   // ---------------- Finding dialog ----------------
-  let editing = null; // working copy
+  const NEW = "__new__";
+  let editing = null, editingSnap = "";
   function fillBuildings(sel) {
+    const list = allBuildings();
+    const extra = sel && !list.some((b) => b.name === sel) ? [{ name: sel }] : []; // keep old/removed names when editing
     $("fBuilding").innerHTML = '<option value="">Select building</option>' +
-      CFG.buildings.map((b) => `<option ${b.name === sel ? "selected" : ""}>${esc(b.name)}</option>`).join("");
+      [...list, ...extra].map((b) => `<option ${b.name === sel ? "selected" : ""}>${esc(b.name)}</option>`).join("") +
+      `<option value="${NEW}">+ Add new building...</option>`;
   }
   function fillFloors(bName, sel) {
-    const b = CFG.buildings.find((x) => x.name === bName);
-    const none = b && !b.floors.length;
-    $("fFloor").disabled = none;
-    $("fFloor").innerHTML = none ? '<option value="">No floor (not required)</option>' :
-      '<option value="">Select floor / area</option>' +
-      (b ? b.floors.map((f) => `<option ${f === sel ? "selected" : ""}>${esc(f)}</option>`).join("") : "");
+    const b = findB(bName);
+    const floors = b ? [...b.floors] : [];
+    if (sel && !floors.includes(sel)) floors.push(sel);
+    const first = !bName ? "Select building first" : floors.length ? "Select floor / area" : "No floor (not required)";
+    $("fFloor").innerHTML = `<option value="">${first}</option>` +
+      floors.map((f) => `<option ${f === sel ? "selected" : ""}>${esc(f)}</option>`).join("") +
+      (bName ? `<option value="${NEW}">+ Add new floor / area...</option>` : "");
+    $("fFloor").disabled = !bName;
   }
-  const hasFloors = (bName) => { const b = CFG.buildings.find((x) => x.name === bName); return !!(b && b.floors.length); };
+  const hasFloors = (bName) => { const b = findB(bName); return !!(b && b.floors.length); };
+  function showQuick(kind) {
+    $("qAdd").classList.remove("hidden"); $("qAdd").dataset.kind = kind;
+    $("qLabel").textContent = kind === "b" ? "New building name" : `New floor / area in ${$("fBuilding").value}`;
+    $("qInput").value = ""; $("qErr").textContent = ""; $("qInput").focus();
+  }
+  const hideQuick = () => $("qAdd").classList.add("hidden");
+  $("fBuilding").addEventListener("change", () => {
+    if ($("fBuilding").value === NEW) { $("fBuilding").value = ""; fillFloors("", ""); return showQuick("b"); }
+    hideQuick(); fillFloors($("fBuilding").value, "");
+  });
+  $("fFloor").addEventListener("change", () => {
+    if ($("fFloor").value === NEW) { $("fFloor").value = ""; showQuick("f"); } else hideQuick();
+  });
+  $("qCancel").addEventListener("click", hideQuick);
+  function quickAdd() {
+    const v = $("qInput").value;
+    if ($("qAdd").dataset.kind === "b") {
+      const err = addBuilding(v); if (err) return ($("qErr").textContent = err);
+      fillBuildings(clean(v)); fillFloors(clean(v), "");
+    } else {
+      const bn = $("fBuilding").value, err = addFloor(bn, v); if (err) return ($("qErr").textContent = err);
+      fillFloors(bn, clean(v));
+    }
+    hideQuick(); toast("Added. You can manage it in Buildings & Floors.");
+  }
+  $("qSave").addEventListener("click", quickAdd);
+  $("qInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); quickAdd(); } });
+
   function renderThumbs() {
     $("fThumbs").innerHTML = editing.photos.map((p, i) =>
       `<div class="t"><img src="${p.data}" alt=""><button type="button" class="x" data-rm="${i}">×</button></div>`).join("");
@@ -139,18 +243,26 @@
     const b = e.target.closest("[data-rm]"); if (!b) return;
     editing.photos.splice(+b.dataset.rm, 1); renderThumbs();
   });
+  const snap = () => JSON.stringify([$("fBuilding").value, $("fFloor").value, $("fText").value.trim(), editing.photos.length]);
   function openDialog(id) {
     const src = id ? state.findings.find((f) => f.id === id) : null;
     const lastB = state.findings.length ? state.findings[state.findings.length - 1].building : "";
     editing = src ? { ...src, photos: [...src.photos] } : { id: null, building: lastB, floor: "", text: "", photos: [] };
     $("fTitle").textContent = src ? "Edit Finding" : "Add Finding";
-    fillBuildings(editing.building); fillFloors(editing.building, editing.floor);
+    fillBuildings(editing.building); fillFloors(editing.building, editing.floor); hideQuick();
     $("fText").value = editing.text; $("fErr").textContent = ""; renderThumbs();
-    $("fDialog").showModal();
+    $("fDialog").showModal(); editingSnap = snap();
   }
-  $("fBuilding").addEventListener("change", () => fillFloors($("fBuilding").value, ""));
+  // Closing the form with unsaved text/photos asks first.
+  async function cancelDialog() {
+    if (snap() !== editingSnap &&
+        !(await ask({ title: "Discard this finding?", message: "Text and photos you entered will be lost.",
+          ok: "Discard", danger: true }))) return;
+    $("fDialog").close();
+  }
+  $("fDialog").addEventListener("cancel", (e) => { e.preventDefault(); cancelDialog(); });
   $("addBtn").addEventListener("click", () => openDialog(null));
-  $("fCancel").addEventListener("click", () => $("fDialog").close());
+  $("fCancel").addEventListener("click", cancelDialog);
   $("camBtn").addEventListener("click", () => $("camInput").click());
   $("galBtn").addEventListener("click", () => $("galInput").click());
   for (const inp of ["camInput", "galInput"]) {
@@ -164,17 +276,83 @@
       busy(false); renderThumbs();
     });
   }
-  $("fForm").addEventListener("submit", (e) => {
+  $("fForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     editing.building = $("fBuilding").value; editing.floor = $("fFloor").value; editing.text = $("fText").value.trim();
     if (!editing.building) return ($("fErr").textContent = "Select a building.");
     if (!editing.floor && hasFloors(editing.building)) return ($("fErr").textContent = "Select a floor / area.");
     if (!editing.text) return ($("fErr").textContent = "Write the finding.");
-    if (!editing.photos.length && !confirm("No photo added. Save without photo?")) return;
+    if (!editing.photos.length &&
+        !(await ask({ title: "No photo added", message: "Save this finding without a photo?", ok: "Save anyway" }))) return;
     if (editing.id) {
       const i = state.findings.findIndex((f) => f.id === editing.id); state.findings[i] = editing;
     } else { editing.id = uid(); state.findings.push(editing); }
     $("fDialog").close(); render(); save(true); toast("Finding saved");
+  });
+
+  // ---------------- Manage buildings & floors ----------------
+  function renderManage() {
+    const used = new Set(state.findings.map((f) => f.building + "|" + (f.floor || "")));
+    const usedB = new Set(state.findings.map((f) => f.building));
+    $("mHide").checked = !!custom.hideBuiltIn;
+    const rows = allBuildings().map((b) => {
+      const mine = b.builtIn ? (custom.extraFloors[b.name] || []) : b.floors;
+      const chips = b.floors.map((f) => {
+        const own = mine.includes(f);
+        return `<span class="chip ${own ? "own" : ""}">${esc(f)}${own && !used.has(b.name + "|" + f)
+          ? ` <button class="chip-x" data-dfloor="${esc(f)}" data-b="${esc(b.name)}" aria-label="Delete floor">×</button>` : ""}</span>`;
+      }).join("") || '<span class="muted">No floors</span>';
+      return `<div class="mrow">
+        <div class="mhead"><b>${esc(b.name)}</b>
+          <span class="tag ${b.builtIn ? "" : "own"}">${b.builtIn ? "Built-in" : "Added by you"}</span></div>
+        <div class="chips">${chips}</div>
+        <div class="mact">
+          <button class="btn-secondary sm" data-afloor="${esc(b.name)}">+ Floor</button>
+          ${!b.builtIn ? (usedB.has(b.name) ? '<span class="muted sm">In use in current report</span>'
+            : `<button class="btn-ghost sm danger" data-dbuild="${esc(b.name)}">Delete building</button>`) : ""}
+        </div></div>`;
+    }).join("");
+    $("mList").innerHTML = rows || '<div class="empty">No buildings. Add your own below, or show the built-in list.</div>';
+  }
+  $("manageBtn").addEventListener("click", () => { renderManage(); $("mErr").textContent = ""; $("mDialog").showModal(); });
+  $("mClose").addEventListener("click", () => $("mDialog").close());
+  $("mHide").addEventListener("change", () => { custom.hideBuiltIn = $("mHide").checked; saveCustom(); renderManage(); });
+  $("mAdd").addEventListener("click", () => {
+    const name = $("mName").value, floors = $("mFloors").value.split(",").map(clean).filter(Boolean);
+    const err = addBuilding(name); if (err) return ($("mErr").textContent = err);
+    for (const f of floors) addFloor(clean(name), f);
+    $("mName").value = ""; $("mFloors").value = ""; $("mErr").textContent = ""; renderManage(); toast("Building added");
+  });
+  $("mList").addEventListener("click", async (e) => {
+    const af = e.target.closest("[data-afloor]"), df = e.target.closest("[data-dfloor]"), db = e.target.closest("[data-dbuild]");
+    if (af) {
+      const row = af.closest(".mrow");
+      if (row.querySelector(".finline")) return;
+      row.insertAdjacentHTML("beforeend", `<div class="finline"><input type="text" placeholder="Floor / area name">
+        <button class="btn-primary sm">Add</button></div>`);
+      const inp = row.querySelector(".finline input"); inp.focus();
+      const go = () => { const err = addFloor(af.dataset.afloor, inp.value); if (err) return toast(err); renderManage(); };
+      row.querySelector(".finline button").onclick = go;
+      inp.onkeydown = (ev) => { if (ev.key === "Enter") go(); };
+    }
+    if (df) {
+      const b = df.dataset.b, f = df.dataset.dfloor;
+      if (!(await ask({ title: "Delete floor?", danger: true, ok: "Delete",
+        message: `Remove <b>${esc(f)}</b> from <b>${esc(b)}</b>?` }))) return;
+      if (isBuiltIn(b)) custom.extraFloors[b] = (custom.extraFloors[b] || []).filter((x) => x !== f);
+      else { const cb = custom.buildings.find((x) => x.name === b); cb.floors = cb.floors.filter((x) => x !== f); }
+      saveCustom(); renderManage(); toast("Floor deleted");
+    }
+    if (db) {
+      const b = db.dataset.dbuild, cb = custom.buildings.find((x) => x.name === b);
+      // Step 1: confirm. Step 2: type DELETE.
+      if (!(await ask({ title: "Delete building?", danger: true, ok: "Continue",
+        message: `<b>${esc(b)}</b> and its ${cb.floors.length} floor(s) will be removed from your list.` }))) return;
+      if (!(await ask({ title: "Confirm delete", danger: true, ok: "Delete building", phrase: "DELETE",
+        message: `This cannot be undone. Type the word below to delete <b>${esc(b)}</b>.` }))) return;
+      custom.buildings = custom.buildings.filter((x) => x.name !== b);
+      saveCustom(); renderManage(); toast("Building deleted");
+    }
   });
 
   // ---------------- Photo compression ----------------
@@ -352,10 +530,13 @@
     if (err) { toast(err, 3000); return null; }
     busy(true, "Generating Excel...");
     try { return await buildWorkbook(); }
-    catch (e) { alert("Excel generation failed: " + e.message); return null; }
+    catch (e) { toast("Excel generation failed: " + e.message, 5000); return null; }
     finally { busy(false); }
   }
+  // Mark the current report as sent/saved (used to warn before clearing an unsent report)
+  function markExported() { state.exportedAt = Date.now(); persist(true); }
   function download(file) {
+    markExported();
     const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
@@ -374,7 +555,7 @@
       toast(via === "mail" ? "Select Gmail / Outlook / Mail" : "Select WhatsApp", 3000);
       try {
         await navigator.share({ files: [file], title: subject, text: via === "mail" ? body : subject });
-        return;
+        markExported(); return;
       } catch (e) { if (e.name === "AbortError") return; }
     }
     download(file);
@@ -386,10 +567,34 @@
   $("waBtn").addEventListener("click", () => shareFile("wa"));
   $("mailBtn").addEventListener("click", () => shareFile("mail"));
 
-  $("newBtn").addEventListener("click", () => {
-    if (!confirm("Clear this report and start a new one? Make sure it has been sent.")) return;
-    state = blankReport(); state.officer = localStorage.getItem("ndr-officer") || "";
-    fillHeader(); render(); save(true);
+  // ---------------- Start new report: 2 steps + backup that can be restored ----------------
+  $("newBtn").addEventListener("click", async () => {
+    const n = state.findings.length, ph = state.findings.reduce((a, f) => a + f.photos.length, 0);
+    const sent = state.exportedAt && state.exportedAt >= state.changedAt;
+    if (!(await ask({ title: "Start a new report?", ok: "Continue", danger: true,
+      message: `The current report has <b>${n} finding(s)</b> and <b>${ph} photo(s)</b>.<br><br>` +
+        (sent ? "It was shared / downloaded after the last change."
+              : '<span class="warn">⚠ This report has NOT been shared or downloaded since the last change.</span>') }))) return;
+    if (!(await ask({ title: "Confirm clear", ok: "Clear report", danger: true, phrase: "CLEAR",
+      message: "Type the word below to clear the screen. The cleared report is kept as a backup " +
+        "and can be restored with <b>Restore previous report</b>." }))) return;
+    try { await dbPut(BACKUP, state); } catch (e) { /* backup failed; continue */ }
+    state = blankReport(); fillHeader(); render(); save(true); await refreshRestore();
+    toast("New report started. Previous one saved as backup.", 3500);
+  });
+  async function refreshRestore() {
+    let prev = null; try { prev = await dbGet(BACKUP); } catch (e) { /* no storage */ }
+    $("restoreBtn").classList.toggle("hidden", !(prev && prev.findings && prev.findings.length));
+    return prev;
+  }
+  $("restoreBtn").addEventListener("click", async () => {
+    const prev = await refreshRestore(); if (!prev) return;
+    const msg = `Backup: <b>${esc(prev.officer || "-")}</b>, ${esc(prev.date)}, ${prev.findings.length} finding(s).` +
+      (state.findings.length ? `<br><br>The current screen (${state.findings.length} finding(s)) will be swapped into the backup slot.` : "");
+    if (!(await ask({ title: "Restore previous report?", message: msg, ok: "Restore" }))) return;
+    const cur = state; state = prev;
+    try { await dbPut(BACKUP, cur); } catch (e) { /* ignore */ }
+    fillHeader(); render(); save(true); await refreshRestore(); toast("Previous report restored");
   });
 
   // ---------------- Creator credit (hidden, keyword) ----------------
@@ -421,8 +626,8 @@
   (async () => {
     try {
       const d = await dbGet(KEY);
-      if (d && d.findings) state = d;
-      else state.officer = localStorage.getItem("ndr-officer") || "";
+      if (d && d.findings) state = Object.assign(blankReport(), d);
+      await refreshRestore();
     } catch (e) { toast("Storage unavailable: data will not be auto-saved."); }
     fillHeader(); render();
   })();

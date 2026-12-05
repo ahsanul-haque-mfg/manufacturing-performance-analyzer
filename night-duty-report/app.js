@@ -516,7 +516,7 @@
     r++;
     ws.mergeCells(r, 1, r, lastCol);
     Object.assign(ws.getCell(r, 1), {
-      value: `Generated ${new Date().toLocaleString("en-GB")} · Responsible department = building owner`,
+      value: `Report created ${new Date().toLocaleString("en-GB")} · Responsible department = building owner`,
       font: { italic: true, size: 9, color: { argb: "FF667085" } } });
 
     const buf = await wb.xlsx.writeBuffer();
@@ -599,7 +599,16 @@
 
   // ---------------- Creator credit (hidden, keyword) ----------------
   const CR = CFG.credit || {};
-  const creditHtml = () => (CR.lines || []).map((l) => `<div>${esc(l)}</div>`).join("");
+  function creditHtml() {
+    let h = `<div class="sig">${(CR.lines || []).map((l) => `<div>${esc(l)}</div>`).join("")}</div>`;
+    const em = (CR.email || "").trim(), ph = (CR.phone || "").trim();
+    if (em || ph) {
+      h += `<div class="contact"><div class="cnote">${esc(CR.contactNote || "")}</div>` +
+        (em ? `<a class="cbtn" href="mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent("Night Duty Report app: suggestion / update request")}">✉ ${esc(em)}</a>` : "") +
+        (ph ? `<a class="cbtn" href="tel:${esc(ph.replace(/[^+\d]/g, ""))}">📞 ${esc(ph)}</a>` : "") + `</div>`;
+    }
+    return h;
+  }
   if (CR.showFooter && CR.lines && CR.lines.length > 1) {
     $("creditFoot").textContent = `${CR.lines[0]} ${CR.lines[1]}`; $("creditFoot").classList.remove("hidden");
   }

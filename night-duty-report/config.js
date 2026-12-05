@@ -26,6 +26,10 @@ window.APP_CONFIG = {
       "Designation",
       "Company / Unit"
     ],
+    // Contact block under the signature. Leave email or phone "" to hide that button.
+    contactNote: "For suggestions or update requests, please contact me:",
+    email: "",                     // e.g. "name@company.com"
+    phone: "",                     // e.g. "+8801XXXXXXXXX"
     showFooter: false              // true = also show a small "Developed by" line at the bottom of the app
   },
 

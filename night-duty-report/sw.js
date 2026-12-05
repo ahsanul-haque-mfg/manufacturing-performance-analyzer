@@ -1,5 +1,5 @@
 // Offline cache. Bump CACHE_VERSION whenever any app file changes.
-const CACHE_VERSION = "ndr-v5";
+const CACHE_VERSION = "ndr-v6";
 const FILES = ["./", "index.html", "app.js", "config.js", "vendor/exceljs.min.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", (e) => {

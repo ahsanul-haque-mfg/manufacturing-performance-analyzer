@@ -24,9 +24,9 @@ window.APP_CONFIG = {
     name: "Ahsanul Haque",
     role: "Manager - Production",
     units: ["HIP", "RPL", "SHINE"],
-    photo: "",                     // e.g. "icons/creator.jpg"    // "" = no photo
+    photo: "icons/creator.jpg",    // "" = no photo
     contactNote: "Have a suggestion or need a new feature? Contact me:",
-    phone: "",                     // e.g. "+880 1XXX-XXXXXX"     // "" = hide Call and WhatsApp buttons
+    phone: "+880 1844-665035",     // "" = hide Call and WhatsApp buttons
     whatsapp: true,                // show WhatsApp button for the same number
     email: "",                     // e.g. "name@company.com"; "" = hide
     showFooter: false              // true = also show a small "Developed by" line at the bottom of the app

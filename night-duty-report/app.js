@@ -124,9 +124,13 @@
   }
   function fillFloors(bName, sel) {
     const b = CFG.buildings.find((x) => x.name === bName);
-    $("fFloor").innerHTML = '<option value="">Select floor / area</option>' +
+    const none = b && !b.floors.length;
+    $("fFloor").disabled = none;
+    $("fFloor").innerHTML = none ? '<option value="">No floor (not required)</option>' :
+      '<option value="">Select floor / area</option>' +
       (b ? b.floors.map((f) => `<option ${f === sel ? "selected" : ""}>${esc(f)}</option>`).join("") : "");
   }
+  const hasFloors = (bName) => { const b = CFG.buildings.find((x) => x.name === bName); return !!(b && b.floors.length); };
   function renderThumbs() {
     $("fThumbs").innerHTML = editing.photos.map((p, i) =>
       `<div class="t"><img src="${p.data}" alt=""><button type="button" class="x" data-rm="${i}">×</button></div>`).join("");
@@ -164,7 +168,7 @@
     e.preventDefault();
     editing.building = $("fBuilding").value; editing.floor = $("fFloor").value; editing.text = $("fText").value.trim();
     if (!editing.building) return ($("fErr").textContent = "Select a building.");
-    if (!editing.floor) return ($("fErr").textContent = "Select a floor / area.");
+    if (!editing.floor && hasFloors(editing.building)) return ($("fErr").textContent = "Select a floor / area.");
     if (!editing.text) return ($("fErr").textContent = "Write the finding.");
     if (!editing.photos.length && !confirm("No photo added. Save without photo?")) return;
     if (editing.id) {
@@ -299,7 +303,7 @@
       }
       ws.getCell(r0, 1).value = sl;
       ws.getCell(r0, 2).value = f.building;
-      ws.getCell(r0, 3).value = f.floor;
+      ws.getCell(r0, 3).value = f.floor || "-";
       ws.getCell(r0, 4).value = f.text;
       if (nRows > 1) { ws.mergeCells(r0, 1, r1, 1); ws.mergeCells(r0, 3, r1, 3); ws.mergeCells(r0, 4, r1, 4); }
       ws.getCell(r0, 1).alignment = { horizontal: "center", vertical: "middle" };

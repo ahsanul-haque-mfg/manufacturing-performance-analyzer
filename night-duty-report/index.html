@@ -77,12 +77,18 @@
   .toast.show { opacity: 1; }
   .err { color: var(--danger); font-size: 13px; margin-top: 6px; }
   .hidden { display: none !important; }
+  .credit { padding: 14px 4px 4px; border-left: 4px solid var(--brand); padding-left: 12px; margin-top: 8px; }
+  .credit div { margin: 2px 0; }
+  .credit div:nth-child(2) { font-weight: 700; font-size: 18px; color: var(--brand); }
+  .credit div:first-child { font-size: 12px; color: var(--muted); }
+  .credit-foot { text-align: center; font-size: 11px; color: var(--muted); padding: 4px 0 8px; }
+  header { user-select: none; -webkit-user-select: none; }
   .busy { position: fixed; inset: 0; background: rgba(255,255,255,.75); display: flex; align-items: center;
     justify-content: center; z-index: 30; font-weight: 600; color: var(--brand); }
 </style>
 </head>
 <body>
-<header>
+<header id="hdr">
   <h1>Night Duty Report</h1>
   <div class="sub">Housekeeping findings · Excel report with photos</div>
 </header>
@@ -108,6 +114,7 @@
     <button id="newBtn" class="btn-danger btn-block">Start New Report (clear all)</button>
     <div class="status" id="saveStatus"></div>
   </section>
+  <div class="credit-foot hidden" id="creditFoot"></div>
 </main>
 
 <div class="bottom">
@@ -143,6 +150,22 @@
       <button type="submit" class="btn-primary" id="fSave">Save</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="aboutDialog">
+  <div class="d-head">About this app</div>
+  <div class="d-body">
+    <div id="aboutAsk">
+      <label for="aboutKey">Keyword</label>
+      <input id="aboutKey" type="text" autocomplete="off" autocapitalize="off">
+      <div class="err" id="aboutErr"></div>
+    </div>
+    <div id="aboutCredit" class="credit hidden"></div>
+  </div>
+  <div class="d-foot">
+    <button type="button" class="btn-secondary" id="aboutClose">Close</button>
+    <button type="button" class="btn-primary" id="aboutOk">Open</button>
+  </div>
 </dialog>
 
 <div class="toast" id="toast"></div>

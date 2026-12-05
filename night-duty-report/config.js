@@ -15,6 +15,20 @@ window.APP_CONFIG = {
   photoMaxSide: 1000,   // px, longest side
   photoQuality: 0.6,    // JPEG quality 0-1
 
+  // Creator credit. Hidden by default: tap the blue title bar 5 times, enter the keyword,
+  // and the credit card is shown. Not printed in the Excel report.
+  // NOTE: this file is public, so the keyword is a convenience, not a security lock.
+  credit: {
+    keyword: "CHANGE-ME",          // case-insensitive
+    lines: [                       // shown like an email signature, one line each
+      "Designed & Developed by",
+      "YOUR NAME",
+      "Designation",
+      "Company / Unit"
+    ],
+    showFooter: false              // true = also show a small "Developed by" line at the bottom of the app
+  },
+
   // Buildings in alphabetical order. Floors stay in the order given (physical order).
   // A building with no floors: leave floors as [] (floor is then not asked, Excel shows "-").
   // Order here = order in the app and in the Excel report.

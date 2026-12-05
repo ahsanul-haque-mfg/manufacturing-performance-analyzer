@@ -392,6 +392,31 @@
     fillHeader(); render(); save(true);
   });
 
+  // ---------------- Creator credit (hidden, keyword) ----------------
+  const CR = CFG.credit || {};
+  const creditHtml = () => (CR.lines || []).map((l) => `<div>${esc(l)}</div>`).join("");
+  if (CR.showFooter && CR.lines && CR.lines.length > 1) {
+    $("creditFoot").textContent = `${CR.lines[0]} ${CR.lines[1]}`; $("creditFoot").classList.remove("hidden");
+  }
+  let taps = 0, tapT = null;
+  $("hdr").addEventListener("click", () => {
+    taps++; clearTimeout(tapT); tapT = setTimeout(() => (taps = 0), 2500);
+    if (taps < 5) return;
+    taps = 0;
+    $("aboutKey").value = ""; $("aboutErr").textContent = "";
+    $("aboutAsk").classList.remove("hidden"); $("aboutCredit").classList.add("hidden"); $("aboutOk").classList.remove("hidden");
+    $("aboutDialog").showModal(); $("aboutKey").focus();
+  });
+  function checkKey() {
+    const ok = CR.keyword && $("aboutKey").value.trim().toLowerCase() === String(CR.keyword).trim().toLowerCase();
+    if (!ok) { $("aboutErr").textContent = "Wrong keyword."; return; }
+    $("aboutCredit").innerHTML = creditHtml();
+    $("aboutAsk").classList.add("hidden"); $("aboutOk").classList.add("hidden"); $("aboutCredit").classList.remove("hidden");
+  }
+  $("aboutOk").addEventListener("click", checkKey);
+  $("aboutKey").addEventListener("keydown", (e) => { if (e.key === "Enter") checkKey(); });
+  $("aboutClose").addEventListener("click", () => $("aboutDialog").close());
+
   // ---------------- Boot ----------------
   (async () => {
     try {

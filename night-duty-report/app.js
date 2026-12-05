@@ -285,14 +285,24 @@
     // Rows
     const ROW_PT = 82, rowPx = ROW_PT * PT2PX, pad = 4;
     const boxW = colPx(photoW) - pad * 2, boxH = rowPx - pad * 2;
-    let sl = 0, bStart = null, bName = null, shade = false;
+    // Building cell merged over all its findings; Floor cell merged over all findings on the same floor.
+    let sl = 0, bStart = null, bName = null, shade = false, flStart = null, flKey = null;
     const closeBuilding = (endRow) => {
       if (bStart !== null && endRow > bStart) ws.mergeCells(bStart, 2, endRow, 2);
+    };
+    const closeFloor = (endRow) => {
+      if (flStart !== null && endRow > flStart) ws.mergeCells(flStart, 3, endRow, 3);
     };
     for (const f of sorted) {
       sl++;
       const nRows = Math.max(1, Math.ceil(f.photos.length / per));
       const r0 = r, r1 = r + nRows - 1;
+      const key = f.building + "|" + (f.floor || "");
+      if (key !== flKey) {
+        closeFloor(r0 - 1); flStart = r0; flKey = key;
+        ws.getCell(r0, 3).value = f.floor || "-";
+        ws.getCell(r0, 3).alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+      }
       if (f.building !== bName) { closeBuilding(r0 - 1); bStart = r0; bName = f.building; shade = !shade; }
       for (let rr = r0; rr <= r1; rr++) {
         ws.getRow(rr).height = f.photos.length ? ROW_PT : 32;
@@ -303,13 +313,11 @@
       }
       ws.getCell(r0, 1).value = sl;
       ws.getCell(r0, 2).value = f.building;
-      ws.getCell(r0, 3).value = f.floor || "-";
       ws.getCell(r0, 4).value = f.text;
-      if (nRows > 1) { ws.mergeCells(r0, 1, r1, 1); ws.mergeCells(r0, 3, r1, 3); ws.mergeCells(r0, 4, r1, 4); }
+      if (nRows > 1) { ws.mergeCells(r0, 1, r1, 1); ws.mergeCells(r0, 4, r1, 4); }
       ws.getCell(r0, 1).alignment = { horizontal: "center", vertical: "middle" };
       ws.getCell(r0, 2).alignment = { horizontal: "center", vertical: "middle", wrapText: true };
       ws.getCell(r0, 2).font = { bold: true, color: { argb: navy } };
-      ws.getCell(r0, 3).alignment = { horizontal: "center", vertical: "middle", wrapText: true };
       ws.getCell(r0, 4).alignment = { vertical: "middle", wrapText: true };
 
       f.photos.forEach((p, i) => {
@@ -325,7 +333,7 @@
       });
       r = r1 + 1;
     }
-    closeBuilding(r - 1);
+    closeFloor(r - 1); closeBuilding(r - 1);
 
     r++;
     ws.mergeCells(r, 1, r, lastCol);
@@ -356,18 +364,27 @@
     const file = await makeFile(); if (!file) return;
     download(file); toast(`Saved: ${file.name}`);
   });
-  $("shareBtn").addEventListener("click", async () => {
+  // Web apps cannot open WhatsApp or Gmail directly with an attachment, so both buttons open the
+  // phone's share menu with the Excel attached; the user taps WhatsApp or the mail app there.
+  async function shareFile(via) {
     const file = await makeFile(); if (!file) return;
+    const subject = `Night Duty Report - ${fmtDate(state.date)} - ${state.officer.trim()}`;
+    const body = `${subject}\n${state.findings.length} findings. Excel report attached.`;
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      toast(via === "mail" ? "Select Gmail / Outlook / Mail" : "Select WhatsApp", 3000);
       try {
-        await navigator.share({ files: [file], title: file.name,
-          text: `Night Duty Report - ${fmtDate(state.date)} - ${state.officer.trim()}` });
-      } catch (e) { if (e.name !== "AbortError") { download(file); toast("Share failed, file downloaded instead."); } }
-    } else {
-      download(file);
-      toast("Direct share not supported here. File downloaded: attach it in WhatsApp.", 4500);
+        await navigator.share({ files: [file], title: subject, text: via === "mail" ? body : subject });
+        return;
+      } catch (e) { if (e.name === "AbortError") return; }
     }
-  });
+    download(file);
+    if (via === "mail") {
+      location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      toast("File downloaded. Attach it to the email.", 5000);
+    } else toast("File downloaded. Attach it in WhatsApp.", 5000);
+  }
+  $("waBtn").addEventListener("click", () => shareFile("wa"));
+  $("mailBtn").addEventListener("click", () => shareFile("mail"));
 
   $("newBtn").addEventListener("click", () => {
     if (!confirm("Clear this report and start a new one? Make sure it has been sent.")) return;

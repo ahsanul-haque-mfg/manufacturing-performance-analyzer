@@ -20,16 +20,15 @@ window.APP_CONFIG = {
   // NOTE: this file is public, so the keyword is a convenience, not a security lock.
   credit: {
     keyword: "CHANGE-ME",          // case-insensitive
-    lines: [                       // shown like an email signature, one line each
-      "Designed & Developed by",
-      "YOUR NAME",
-      "Designation",
-      "Company / Unit"
-    ],
-    // Contact block under the signature. Leave email or phone "" to hide that button.
-    contactNote: "For suggestions or update requests, please contact me:",
-    email: "",                     // e.g. "name@company.com"
-    phone: "",                     // e.g. "+8801XXXXXXXXX"
+    heading: "Designed & Developed by",
+    name: "Ahsanul Haque",
+    role: "Manager - Production",
+    units: ["HIP", "RPL", "SHINE"],
+    photo: "",                     // e.g. "icons/creator.jpg"    // "" = no photo
+    contactNote: "Have a suggestion or need a new feature? Contact me:",
+    phone: "",                     // e.g. "+880 1XXX-XXXXXX"     // "" = hide Call and WhatsApp buttons
+    whatsapp: true,                // show WhatsApp button for the same number
+    email: "",                     // e.g. "name@company.com"; "" = hide
     showFooter: false              // true = also show a small "Developed by" line at the bottom of the app
   },
 

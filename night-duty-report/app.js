@@ -600,17 +600,28 @@
   // ---------------- Creator credit (hidden, keyword) ----------------
   const CR = CFG.credit || {};
   function creditHtml() {
-    let h = `<div class="sig">${(CR.lines || []).map((l) => `<div>${esc(l)}</div>`).join("")}</div>`;
-    const em = (CR.email || "").trim(), ph = (CR.phone || "").trim();
+    const units = (CR.units || []).map((u) => `<span>${esc(u)}</span>`).join("");
+    let h = `<div class="sig-head">${esc(CR.heading || "")}</div>
+      <div class="sig">
+        ${CR.photo ? `<img class="sig-photo" src="${esc(CR.photo)}" alt="">` : ""}
+        <div class="sig-text">
+          <div class="sig-name">${esc(CR.name || "")}</div>
+          <div class="sig-role">${esc(CR.role || "")}</div>
+          ${units ? `<div class="sig-units">${units}</div>` : ""}
+        </div>
+      </div>`;
+    const em = (CR.email || "").trim(), ph = (CR.phone || "").trim(), digits = ph.replace(/[^\d]/g, "");
+    const subj = encodeURIComponent("Night Duty Report app: suggestion / feature request");
     if (em || ph) {
       h += `<div class="contact"><div class="cnote">${esc(CR.contactNote || "")}</div>` +
-        (em ? `<a class="cbtn" href="mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent("Night Duty Report app: suggestion / update request")}">✉ ${esc(em)}</a>` : "") +
-        (ph ? `<a class="cbtn" href="tel:${esc(ph.replace(/[^+\d]/g, ""))}">📞 ${esc(ph)}</a>` : "") + `</div>`;
+        (ph ? `<a class="cbtn" href="tel:+${digits}">📞 Call ${esc(ph)}</a>` : "") +
+        (ph && CR.whatsapp ? `<a class="cbtn wa" href="https://wa.me/${digits}?text=${subj}" target="_blank" rel="noopener">WhatsApp ${esc(ph)}</a>` : "") +
+        (em ? `<a class="cbtn" href="mailto:${encodeURIComponent(em)}?subject=${subj}">✉ ${esc(em)}</a>` : "") + `</div>`;
     }
     return h;
   }
-  if (CR.showFooter && CR.lines && CR.lines.length > 1) {
-    $("creditFoot").textContent = `${CR.lines[0]} ${CR.lines[1]}`; $("creditFoot").classList.remove("hidden");
+  if (CR.showFooter && CR.name) {
+    $("creditFoot").textContent = `${CR.heading || "Developed by"} ${CR.name}`; $("creditFoot").classList.remove("hidden");
   }
   let taps = 0, tapT = null;
   $("hdr").addEventListener("click", () => {
